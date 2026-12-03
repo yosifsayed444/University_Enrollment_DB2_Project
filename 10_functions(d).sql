@@ -58,7 +58,7 @@ EXCEPTION
 END;
 /
 
--- Test the 3 functions (مع البيانات الحالية: Computer Science=90, Ahmed=6 credits, أعلى طالبة=Sara)
+-- Test the 3 functions
 SELECT FN_DEPT_AVG_GRADE('Computer Science') AS CS_AVG_GRADE,
        FN_DEPT_AVG_GRADE('Networks') AS NET_AVG_GRADE,
        FN_STUDENT_TOTAL_CREDITS(1) AS AHMED_CREDITS,

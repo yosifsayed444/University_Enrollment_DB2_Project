@@ -7,13 +7,12 @@ IS
     v_enrolled_count NUMBER;
     v_existing_count NUMBER;
 BEGIN
-    -- Get course capacity
     SELECT Capacity
     INTO v_capacity
     FROM Courses
     WHERE CourseID = p_course_id;
 
-    -- Rule 1 (-20001): count only 'ENROLLED' rows against Capacity
+    -- Rule 1 
     SELECT COUNT(*)
     INTO v_enrolled_count
     FROM Enrollments
@@ -24,7 +23,7 @@ BEGIN
         RAISE_APPLICATION_ERROR(-20001, 'Course capacity reached (full).');
     END IF;
 
-    -- Rule 2 (-20002): check for any non-dropped enrollment for this student in the course
+    -- Rule 2 
     SELECT COUNT(*)
     INTO v_existing_count
     FROM Enrollments
@@ -44,7 +43,7 @@ BEGIN
 END;
 /
 
--- Tests (شغّلي بـ F5 عشان يظهر SERVEROUTPUT)
+
 SET SERVEROUTPUT ON;
 
 BEGIN
