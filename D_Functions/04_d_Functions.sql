@@ -5,7 +5,7 @@ CREATE OR REPLACE FUNCTION FN_DEPT_AVG_GRADE (
 IS
     v_avg NUMBER(5,2);
 BEGIN
-    SELECT ROUND(AVG(e.Grade), 2)
+    SELECT NVL(ROUND(AVG(e.Grade), 2), 0)
     INTO v_avg
     FROM Enrollments e
     JOIN Courses c ON e.CourseID = c.CourseID
@@ -48,7 +48,7 @@ BEGIN
     WHERE e.Status <> 'DROPPED'
       AND e.Grade IS NOT NULL
     GROUP BY s.StudentID, s.Name
-    ORDER BY AVG(e.Grade) DESC
+    ORDER BY AVG(e.Grade) DESC, s.StudentID ASC
     FETCH FIRST 1 ROW ONLY;
 
     RETURN v_name;

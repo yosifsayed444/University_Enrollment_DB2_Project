@@ -6,9 +6,19 @@ IS
     v_capacity       Courses.Capacity%TYPE;
     v_enrolled_count NUMBER;
     v_existing_count NUMBER;
+    v_count NUMBER;
 BEGIN
-    SELECT Capacity
-    INTO v_capacity
+    SELECT COUNT(*) INTO v_count FROM Courses WHERE CourseID = p_course_id;
+    IF v_count = 0 THEN
+        RAISE_APPLICATION_ERROR(-20003, 'Course does not exist.');
+    END IF;
+
+    SELECT COUNT(*) INTO v_count FROM Students WHERE StudentID = p_student_id;
+    IF v_count = 0 THEN
+        RAISE_APPLICATION_ERROR(-20004, 'Student does not exist.');
+    END IF;
+
+    SELECT Capacity INTO v_capacity
     FROM Courses
     WHERE CourseID = p_course_id;
 
@@ -39,16 +49,19 @@ BEGIN
     INSERT INTO Enrollments (EnrollID, CourseID, StudentID, EnrollDate, Grade, Status)
     VALUES (SEQ_ENROLLMENTS.NEXTVAL, p_course_id, p_student_id, SYSDATE, NULL, 'ENROLLED');
 
-    COMMIT;
 END;
 /
+
+GRANT EXECUTE ON ENROLL_STUDENT TO USER2;
+
 
 
 SET SERVEROUTPUT ON;
 
 BEGIN
-    -- 1) Successful call: Course 5 (Web Development), Student 1 (Ahmed)
+    -- 1) Test 1 PASSED: Student 1 enrolled in Course 5.
     ENROLL_STUDENT(5, 1);
+    COMMIT;
     DBMS_OUTPUT.PUT_LINE('Test 1 PASSED: Student 1 enrolled in Course 5.');
 EXCEPTION
     WHEN OTHERS THEN
@@ -57,7 +70,7 @@ END;
 /
 
 BEGIN
-    -- 2) Failing call for -20001: Course 1 capacity=1 and already has 1 ENROLLED row
+    -- 2) Test 2 Expected -20001: ORA-20001: Course capacity reached (full).
     ENROLL_STUDENT(1, 5);
 EXCEPTION
     WHEN OTHERS THEN
@@ -66,7 +79,7 @@ END;
 /
 
 BEGIN
-    -- 3) Failing call for -20002: Course 3 has capacity available, Student 1 already COMPLETED it
+    -- 3) Test 3 Expected -20002: ORA-20002: Student already has a non-dropped enrollment in this course.
     ENROLL_STUDENT(3, 1);
 EXCEPTION
     WHEN OTHERS THEN
